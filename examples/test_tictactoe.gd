@@ -82,6 +82,14 @@ func _init() -> void:
 			random_wins += 1
 	check(random_wins >= 15, "MCTS 300 beats Random in >=15/20 (%d)" % random_wins)
 
+	# The MCTS search tree is freed after each move
+	var mcts := BDGMCTSAI.new(300)
+	var objects_before := Performance.get_monitor(Performance.OBJECT_COUNT)
+	for g in 3:
+		mcts.choose_move(TicTacToeState.new())
+	var kept := int(Performance.get_monitor(Performance.OBJECT_COUNT) - objects_before)
+	check(kept == 0, "MCTS leaves no objects behind (%d)" % kept)
+
 	# Registry
 	for n in BDGAIRegistry.get_names():
 		check(BDGAIRegistry.create(n) != null and BDGAIRegistry.create(n).choose_move(TicTacToeState.new()) != null,

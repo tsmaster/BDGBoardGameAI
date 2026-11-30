@@ -10,8 +10,9 @@ var exploration := 1.4142
 ## Playouts stop after this many moves and score via evaluate() (0 = no cap).
 var max_rollout_depth := 0
 
+## Nodes hold references to their children only. A reference back to the parent
+## would make a cycle, which reference counting never frees.
 class _Node:
-	var parent: _Node
 	var move: Variant            # move that led here from parent
 	var mover := 0               # player who made that move
 	var untried: Array
@@ -52,10 +53,12 @@ func choose_move(state: BDGGameState) -> Variant:
 
 func _iterate(root: _Node, root_state: BDGGameState) -> void:
 	var node := root
+	var path: Array[_Node] = [root]
 	var state := root_state.clone()
 	# Selection
 	while node.untried.is_empty() and not node.children.is_empty():
 		node = _select_child(node)
+		path.append(node)
 		state.apply_move(node.move)
 	# Expansion
 	if not node.untried.is_empty():
@@ -64,14 +67,13 @@ func _iterate(root: _Node, root_state: BDGGameState) -> void:
 		node.untried[idx] = node.untried[-1]
 		node.untried.pop_back()
 		var child := _Node.new()
-		child.parent = node
 		child.move = move
 		child.mover = state.get_current_player()
 		state.apply_move(move)
 		if not state.is_terminal():
 			child.untried = state.get_legal_moves()
 		node.children.append(child)
-		node = child
+		path.append(child)
 	# Simulation
 	var depth := 0
 	while not state.is_terminal():
@@ -81,11 +83,10 @@ func _iterate(root: _Node, root_state: BDGGameState) -> void:
 		state.apply_move(legal[rng.randi() % legal.size()])
 		depth += 1
 	# Backpropagation: score each node from its own mover's perspective.
-	while node != null:
-		var v := state.get_terminal_value(node.mover) if state.is_terminal() else state.evaluate(node.mover)
-		node.visits += 1
-		node.wins += (v + 1.0) * 0.5
-		node = node.parent
+	for visited in path:
+		var v := state.get_terminal_value(visited.mover) if state.is_terminal() else state.evaluate(visited.mover)
+		visited.visits += 1
+		visited.wins += (v + 1.0) * 0.5
 
 func _select_child(node: _Node) -> _Node:
 	var best: _Node = null
