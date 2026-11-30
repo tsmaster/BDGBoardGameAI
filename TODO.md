@@ -53,6 +53,37 @@ Additive change: existing games and algorithms keep working unchanged.
   - Gammon/backgammon scoring and the doubling cube break the plain win/draw/loss
     model. Values scale to [-1, 1] but lose how much a win is worth.
 
+## AI commentary on the player's moves
+
+Idea: opponent AIs comment on the human's moves ("you took my queen", "nice, you hold
+the center"). The library emits structured facts; turning them into text is the game
+layer's job (templates, personalities, or an LLM).
+
+- [ ] Layer 1, move quality from search values (not just static evaluation).
+  - Add something like `evaluate_moves(state)` on `BDGAIPlayer`, returning a move -> value
+    map. Minimax already has these at the root; MCTS has a win rate per root child.
+  - Compare the played move to the best available (regret, like centipawn loss) to label
+    moves great / fine / inaccuracy / blunder.
+  - Search values beat a static before/after delta: a capture can be a blunder if it was
+    bait, and only search sees that.
+- [ ] Layer 2, game-supplied move features: optional
+      `get_move_features(state, move) -> Dictionary`, e.g. `{"captured": "queen",
+      "gave_check": true}`. The generic layer gives the tone; the game gives the vocabulary.
+- [ ] Layer 3, named evaluation terms (covers "strong presence in the middle"): the game
+      exposes `evaluate_terms(player) -> Dictionary` (material, center control, mobility,
+      corners, ...) and `evaluate()` becomes their weighted sum. Commentary reports the
+      term that changed most between positions. Also useful for tuning the AI.
+  - Real pattern awareness (forks, pins, ...) would need per-game detectors; optional,
+    cannot be inferred by the library.
+- [ ] Facts record per human move: move, features, value swing, biggest term changes,
+      who is ahead.
+- [ ] Analyze the human's position while they think (`WorkerThreadPool`; `clone()` gives
+      each search its own state) so commentary is ready the moment they move.
+- [ ] Prototype on Cromwell's Checkers first (terms: material, advancement, back-row
+      presence), then a richer game (chess, Reversi, Connect Four).
+- Limit: commentary is only as insightful as `evaluate()` and its terms; tic-tac-toe
+  will be thin.
+
 ## Test-case games
 
 - [x] Tic-tac-toe
