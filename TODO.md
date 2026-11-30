@@ -21,7 +21,8 @@ Additive change: existing games and algorithms keep working unchanged.
       `resolve_chance_nodes(rng)` and `sample_chance_outcome(rng)` on
       `BDGGameState`.
 - [x] Random AI: no change beyond the helper above.
-- [ ] Minimax -> expectiminimax: probability-weighted average at chance nodes.
+- [x] Minimax -> expectiminimax: probability-weighted average at chance nodes.
+  - Done in `BDGMinimaxAI`. `depth` counts decisions; chance nodes are free.
   - Alpha-beta is weaker: cutoffs can't pass through an average without value bounds,
     so `evaluate()` must stay in [-1, 1] and be reasonably calibrated.
   - Cost rises sharply (backgammon: 21 rolls x ~20-30 moves per ply), so expect depth
@@ -29,9 +30,15 @@ Additive change: existing games and algorithms keep working unchanged.
 - [ ] MCTS: playouts already sample outcomes. In the tree, at a chance node during
       selection sample an outcome by probability and descend into a child keyed by that
       outcome (create if missing). No UCT at chance nodes.
-- [ ] Test case first: two-player **Pig** (roll; a 1 loses the turn's points; otherwise
+- [x] Test case first: two-player **Pig** (roll; a 1 loses the turn's points; otherwise
       roll again or hold). Optimal Pig play is well studied, so it gives expectiminimax
       a ground truth to check against before attempting backgammon.
+  - Done: `examples/pig_state.gd`, `pig_solver.gd` (exact optimal play),
+    `test_pig.gd` and `pig_tournament.gd` (slow strength measurement).
+  - Lesson: `evaluate()` must be consistent across a turn boundary. Inconsistent
+    estimates passed at depth 1 and lost almost every game at depth 2.
+- [ ] Faster chance search: Star1/Star2 pruning. Alpha-beta only cuts between
+      consecutive decisions, which Pig never has.
 - [ ] Second chance test game: **Farkle** (after Pig). Roll 6 dice; set aside scoring
       dice; then roll the rest or bank. No scoring dice = "farkle" (lose the turn's
       points); scoring with all 6 = "hot dice" (roll all 6 again). Race to a target

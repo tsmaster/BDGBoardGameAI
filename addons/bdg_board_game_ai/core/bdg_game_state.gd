@@ -15,7 +15,7 @@ extends RefCounted
 ## first. If an outcome leaves a player with nothing to do, offer a single
 ## "pass" move at the following decision node.
 ##
-## BDGMinimaxAI and BDGMCTSAI cannot search games with chance yet.
+## BDGMCTSAI cannot search games with chance yet.
 ##
 ## Players are ints. Use any ids you like (e.g. 0 and 1).
 

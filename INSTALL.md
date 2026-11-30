@@ -33,7 +33,8 @@ state.apply_move(move)
 
 For a game with chance, also implement `is_chance_node()` and
 `get_chance_outcomes()`, and call `state.resolve_chance_nodes(rng)` before each
-`choose_move()`. Only the Random AI plays such games so far.
+`choose_move()`. The Random and Minimax AIs play such
+games; MCTS does not yet.
 
 `BDGAIRegistry.get_names()` lists the algorithms available for a runtime menu.
 See `examples/tic_tac_toe_state.gd` for a short reference implementation of

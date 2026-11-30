@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Usage: ./run_tests.sh [tictactoe|cromwell|chance|all]    (default: tictactoe)
+# Usage: ./run_tests.sh [tictactoe|cromwell|chance|pig|all]    (default: tictactoe)
 # Set GODOT to override the engine binary.
 set -u
 cd "$(dirname "$0")"
@@ -15,8 +15,9 @@ case "$which" in
 	tictactoe) tests=(test_tictactoe) ;;
 	cromwell)  tests=(test_cromwell) ;;
 	chance)    tests=(test_chance) ;;
-	all)       tests=(test_tictactoe test_cromwell test_chance) ;;
-	*) echo "Unknown test '$which' (tictactoe|cromwell|chance|all)" >&2; exit 2 ;;
+	pig)       tests=(test_pig) ;;
+	all)       tests=(test_tictactoe test_cromwell test_chance test_pig) ;;
+	*) echo "Unknown test '$which' (tictactoe|cromwell|chance|pig|all)" >&2; exit 2 ;;
 esac
 
 # Register class_name scripts (needed on a fresh checkout).
