@@ -31,6 +31,10 @@ var move = ai.choose_move(state)
 state.apply_move(move)
 ```
 
+For a game with chance, also implement `is_chance_node()` and
+`get_chance_outcomes()`, and call `state.resolve_chance_nodes(rng)` before each
+`choose_move()`. Only the Random AI plays such games so far.
+
 `BDGAIRegistry.get_names()` lists the algorithms available for a runtime menu.
 See `examples/tic_tac_toe_state.gd` for a short reference implementation of
 `BDGGameState`; it is not needed in the other project.

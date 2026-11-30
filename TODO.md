@@ -8,7 +8,7 @@
 
 Additive change: existing games and algorithms keep working unchanged.
 
-- [ ] `BDGGameState` interface
+- [x] `BDGGameState` interface
   - `is_chance_node() -> bool`, default `false`.
   - `get_chance_outcomes() -> Array` of `[outcome, probability]` pairs (backgammon:
     the 21 distinct rolls; doubles 1/36, non-doubles 2/36).
@@ -16,9 +16,11 @@ Additive change: existing games and algorithms keep working unchanged.
   - Backgammon flow: roll, then moves, then roll. One checker move at a time with the
     same player staying on turn (as in Cromwell's Checkers); forced passes use the
     existing pass-move convention.
-- [ ] Helper that advances a state past chance nodes by sampling, so callers don't
-      reimplement it. `choose_move()` is only called at decision nodes.
-- [ ] Random AI: no change beyond the helper above.
+- [x] Helper that advances a state past chance nodes by sampling, so callers don't
+      reimplement it. `choose_move()` is only called at decision nodes. Done as
+      `resolve_chance_nodes(rng)` and `sample_chance_outcome(rng)` on
+      `BDGGameState`.
+- [x] Random AI: no change beyond the helper above.
 - [ ] Minimax -> expectiminimax: probability-weighted average at chance nodes.
   - Alpha-beta is weaker: cutoffs can't pass through an average without value bounds,
     so `evaluate()` must stay in [-1, 1] and be reasonably calibrated.

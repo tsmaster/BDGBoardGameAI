@@ -16,7 +16,7 @@ func get_display_name() -> String:
 	return "AI"
 
 ## Pick a move for state.get_current_player(). Must not mutate `state`.
-## Returns null if there are no legal moves.
+## Returns null if there are no legal moves. `state` must not be a chance node.
 func choose_move(_state: BDGGameState) -> Variant:
 	push_error("BDGAIPlayer.choose_move() not implemented")
 	return null
